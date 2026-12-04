@@ -109,6 +109,9 @@
   #legendeCyclo .lc-tete button { background: none; border: 0; color: #fff; font-size: 16px; cursor: pointer; }
   #legendeCyclo .lc-resume { padding: 8px 12px; border-bottom: 1px solid #e4e8ec; }
   #legendeCyclo .lc-resume ul { margin: 4px 0 6px 16px; padding: 0; }
+  #legendeCyclo .lc-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; margin: 4px 0 6px; }
+  #legendeCyclo .lc-zones i { display: inline-block; width: 16px; height: 11px; border: 1px solid rgba(0,0,0,.15); border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  #legendeCyclo .lc-resume { max-height: 55%; overflow-y: auto; }
   #legendeCyclo iframe { flex: 1; border: 0; width: 100%; min-height: 120px; }
   #legendeCyclo .lc-pied { padding: 6px 12px; border-top: 1px solid #e4e8ec; font-size: 11.5px; }
   @media (max-width: 820px) { #legendeCyclo { left: 8px; right: 8px; width: auto; top: 50px; bottom: 70px; } }
@@ -136,6 +139,11 @@
     .recherche { width: 180px; }
     .recherche input { font-size: 15px; padding: 9px 10px; }
     .popup-ouverte #legVert { display: none !important; }
+    /* fenêtre météo ouverte : on dégage le coin haut-droit et on agrandit la croix de fermeture */
+    .popup-ouverte .boutonLegende, .popup-ouverte .leaflet-control-layers, .popup-ouverte .recherche { display: none !important; }
+    .leaflet-container a.leaflet-popup-close-button { width: 38px; height: 38px; font: 700 26px/36px system-ui, sans-serif; top: -16px; right: -10px;
+      background: #1e262e; color: #fff; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,.35); text-align: center; }
+    .leaflet-container a.leaflet-popup-close-button:hover { color: #fff; background: #33404c; }
     .leaflet-popup-content { max-width: 84vw; overflow-x: auto; font-size: 12px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     .leaflet-popup-scrolled { border: none; }
     #survol { display: none !important; }
@@ -198,7 +206,23 @@
       <li><b>Itinéraires</b> : « Mountain bike route » = itinéraire VTT balisé.</li>
       <li><b>Accès</b> : « Bicycle not allowed » = vélo interdit.</li>
     </ul>
-    Les symboles exacts sont dans la légende officielle ci-dessous (en anglais). CyclOSM ne distingue pas roche et terre.
+    <b>Couleurs des zones</b> (occupation du sol saisie dans OpenStreetMap, absente de la légende officielle)
+    <div class="lc-zones">
+      <span><i style="background:#95bd84"></i>Bois, forêt</span>
+      <span><i style="background:#c8d7ab"></i>Broussailles</span>
+      <span><i style="background:#b2c068"></i>Lande</span>
+      <span><i style="background:#e2eecb"></i>Prairie</span>
+      <span><i style="background:#c2debd"></i>Herbe, parc</span>
+      <span><i style="background:#fbf0e3"></i>Terres agricoles</span>
+      <span><i style="background:#eee5dc"></i>Sol nu / non renseigné</span>
+      <span><i style="background:#f5e9c6"></i>Sable</span>
+      <span><i style="background:#c5c3c3"></i>Carrière</span>
+      <span><i style="background:#ded8dd"></i>Zone commerciale</span>
+      <span><i style="background:#e4dfdb"></i>Bâtiments</span>
+      <span><i style="background:#8ecbeb"></i>Eau</span>
+    </div>
+    Le relief ombré assombrit les versants. Les couleurs météo de ma carte se superposent par-dessus : mets la transparence au maximum ou « Masquer » pour lire le fond.<br>
+    Les symboles des chemins sont dans la légende officielle ci-dessous (en anglais). CyclOSM ne distingue pas roche et terre.
   </div>
   <iframe title="Légende officielle CyclOSM" loading="lazy"></iframe>
   <div class="lc-pied">Rien ne s'affiche ? <a href="https://www.cyclosm.org/legend.html" target="_blank" rel="noopener">Ouvrir la légende officielle dans un nouvel onglet</a></div>
@@ -1004,7 +1028,11 @@ function plusProche(liste, lat, lon, f) {
   }
   return [best, dmin];
 }
+let popupAvantClic = false;
+carte.on('preclick', () => { popupAvantClic = carte.getContainer().classList.contains('popup-ouverte'); });
 carte.on('click', e => {
+  // sur téléphone, toucher la carte quand une fenêtre est ouverte la ferme simplement
+  if (popupAvantClic && window.innerWidth <= 820) { popupAvantClic = false; carte.closePopup(); return; }
   const { lat, lng } = e.latlng;
   let html = '';
   if (F) {
