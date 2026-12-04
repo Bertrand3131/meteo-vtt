@@ -101,6 +101,17 @@
   #badgeMaj { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1000; background: rgba(30,38,46,.88); color: #fff;
     font: 600 13px "Segoe UI", sans-serif; padding: 6px 12px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.25); white-space: nowrap; pointer-events: none; }
   #badgeMaj .pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
+  .boutonLegende { background: #fff; border: 2px solid rgba(0,0,0,.2); border-radius: 6px; padding: 5px 9px; font: 600 12.5px system-ui, sans-serif; cursor: pointer; }
+  .boutonLegende:hover { background: #f2f5f8; }
+  #legendeCyclo { display: none; flex-direction: column; position: fixed; right: 12px; top: 60px; bottom: 90px; width: 380px; z-index: 1200;
+    background: #fff; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.25); font: 12.5px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #legendeCyclo .lc-tete { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #1f3b5a; color: #fff; }
+  #legendeCyclo .lc-tete button { background: none; border: 0; color: #fff; font-size: 16px; cursor: pointer; }
+  #legendeCyclo .lc-resume { padding: 8px 12px; border-bottom: 1px solid #e4e8ec; }
+  #legendeCyclo .lc-resume ul { margin: 4px 0 6px 16px; padding: 0; }
+  #legendeCyclo iframe { flex: 1; border: 0; width: 100%; min-height: 120px; }
+  #legendeCyclo .lc-pied { padding: 6px 12px; border-top: 1px solid #e4e8ec; font-size: 11.5px; }
+  @media (max-width: 820px) { #legendeCyclo { left: 8px; right: 8px; width: auto; top: 50px; bottom: 70px; } }
   #badgeMaj .age { font-weight: 400; opacity: .8; margin-left: 4px; }
   /* ---------------- version téléphone (écran étroit) ---------------- */
   @media (max-width: 820px) {
@@ -176,6 +187,22 @@
   <div id="carte"></div>
 </div>
 
+<div id="legendeCyclo">
+  <div class="lc-tete"><b>Légende du fond VTT (CyclOSM)</b><button id="fermerLegende" title="Fermer">✕</button></div>
+  <div class="lc-resume">
+    <b>L'essentiel pour le VTT</b>
+    <ul>
+      <li><b>Chemins</b> : piste (« Track »), sentier (« Path »), chemin piéton (« Footway »), chemin équestre (« Bridleway »).</li>
+      <li><b>Revêtement</b> : « Bad surface » = mauvais (VTC, gravel, cyclo-cross), « Very bad surface » = très mauvais (VTT), « Unknown surface quality » = non renseigné dans OpenStreetMap.</li>
+      <li><b>Difficulté VTT</b> : « STS 0 » (facile) à « STS 5 » (extrême), échelle Singletrail.</li>
+      <li><b>Itinéraires</b> : « Mountain bike route » = itinéraire VTT balisé.</li>
+      <li><b>Accès</b> : « Bicycle not allowed » = vélo interdit.</li>
+    </ul>
+    Les symboles exacts sont dans la légende officielle ci-dessous (en anglais). CyclOSM ne distingue pas roche et terre.
+  </div>
+  <iframe title="Légende officielle CyclOSM" loading="lazy"></iframe>
+  <div class="lc-pied">Rien ne s'affiche ? <a href="https://www.cyclosm.org/legend.html" target="_blank" rel="noopener">Ouvrir la légende officielle dans un nouvel onglet</a></div>
+</div>
 <script>
 const D = /*__DONNEES__*/null;
 if (!D) {
@@ -323,6 +350,36 @@ let nomsActifs = true;
 try { if (localStorage.getItem('meteoVTTnoms') === '0') nomsActifs = false; } catch (e) {}
 if (nomsActifs) nomsVilles.addTo(carte);
 L.control.layers(fonds, { 'Noms des villes au-dessus': nomsVilles }, { position: 'topright', collapsed: window.innerWidth <= 820 }).addTo(carte);
+// ------------------------------------------------------------------ légende du fond CyclOSM
+const LegendeCyclo = L.Control.extend({
+  options: { position: 'topright' },
+  onAdd() {
+    const b = L.DomUtil.create('button', 'boutonLegende');
+    b.textContent = 'Légende CyclOSM';
+    b.title = 'Que veulent dire les traits et couleurs du fond VTT (CyclOSM) ?';
+    L.DomEvent.disableClickPropagation(b);
+    L.DomEvent.on(b, 'click', e => { L.DomEvent.stop(e); basculerLegende(); });
+    return b;
+  },
+});
+const boutonLegende = new LegendeCyclo();
+let legendeOuverte = false;
+function basculerLegende(force) {
+  legendeOuverte = force === undefined ? !legendeOuverte : force;
+  const el = document.getElementById('legendeCyclo');
+  el.style.display = legendeOuverte ? 'flex' : 'none';
+  if (legendeOuverte && !el.dataset.charge) {   // la page officielle n'est chargée qu'à la première ouverture
+    el.querySelector('iframe').src = 'https://www.cyclosm.org/legend.html';
+    el.dataset.charge = '1';
+  }
+}
+function majBoutonLegende(nom) {
+  if (nom === 'VTT (CyclOSM)') boutonLegende.addTo(carte);
+  else { boutonLegende.remove(); basculerLegende(false); }
+}
+majBoutonLegende(nomFond);
+carte.on('baselayerchange', e => majBoutonLegende(e.name));
+document.getElementById('fermerLegende').onclick = () => basculerLegende(false);
 carte.on('overlayadd overlayremove', e => { if (e.layer === nomsVilles) try { localStorage.setItem('meteoVTTnoms', e.type === 'overlayadd' ? '1' : '0'); } catch (x) {} });
 ['barreJours', 'barreHeures', 'legVert', 'survol', 'boutonPanneau', 'badgeMaj'].forEach(id => {
   const d = document.createElement('div'); d.id = id; carte.getContainer().appendChild(d);
