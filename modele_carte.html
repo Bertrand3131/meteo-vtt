@@ -188,7 +188,7 @@
 
     <div class="pied">
       Le jour se choisit dans la barre en bas de la carte. Passe la souris sur la carte pour lire la valeur ; clique n'importe où pour voir les prévisions jour par jour des deux modèles et la pluie de la station la plus proche.<br><br>
-      Pluie mesurée : stations Météo-France, données quotidiennes publiques (data.gouv.fr). Prévisions : <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a> (modèles Météo-France et ECMWF). Sol : SoilGrids 2.0 (ISRIC, CC BY 4.0). Fond et noms : Esri, OpenTopoMap, CyclOSM, IGN (données © OpenStreetMap). Recherche : IGN / Base adresse nationale.<br>
+      Pluie mesurée : stations Météo-France, données quotidiennes publiques (data.gouv.fr). Prévisions : <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a> (modèles Météo-France et ECMWF). Sol : SoilGrids 2.0 (ISRIC, CC BY 4.0). Fond et noms : Esri, OpenTopoMap, CyclOSM, IGN (dont photos aériennes) (données © OpenStreetMap). Recherche : IGN / Base adresse nationale.<br>
       Pour comparer : <a href="https://www.meteociel.fr/climatologie/climato.php" target="_blank">Meteociel climato</a>
     </div>
   </div>
@@ -361,6 +361,13 @@ const fonds = {
     maxZoom: 18, attribution: 'Tiles © Esri' }),
   'Plan IGN': L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}', {
     maxZoom: 18, attribution: '© IGN' }),
+  // photos aériennes IGN (France, très précises) posées sur l'imagerie mondiale Esri (hors France)
+  'Satellite (IGN)': L.layerGroup([
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 18, attribution: 'Imagerie © Esri, Maxar, Earthstar Geographics' }),
+    L.tileLayer('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM_0_19&FORMAT=image/jpeg&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}', {
+      maxZoom: 18, bounds: [[41.2, -5.5], [51.2, 9.8]], attribution: 'Photos aériennes © IGN' }),
+  ]),
 };
 let nomFond = 'Gris clair (Esri)';
 try { if (fonds[localStorage.getItem('meteoVTTfond')]) nomFond = localStorage.getItem('meteoVTTfond'); } catch (e) {}
