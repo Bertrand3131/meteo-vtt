@@ -158,6 +158,60 @@
     #survol { display: none !important; }
     .leaflet-control-layers-expanded { font-size: 12px; }
   }
+  /* ---------------- fiche du lieu cliqué (remplace les fenêtres Leaflet) ---------------- */
+  #fiche { position: fixed; top: 0; right: 0; bottom: 0; width: 520px; max-width: 100vw; z-index: 1500; display: none;
+    flex-direction: column; background: #fff; border-left: 1px solid #c9ccc8; box-shadow: -4px 0 18px rgba(0,0,0,.25); }
+  #fiche.ouvert { display: flex; }
+  #fiche .f-tete { flex: none; display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px 7px; background: #1f3b5a; color: #fff; }
+  #fiche .f-lieu { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 1.25; }
+  #fiche .f-alt { font-weight: 400; font-size: 13px; opacity: .85; white-space: nowrap; }
+  #fiche .f-fermer { flex: none; width: 44px; height: 44px; border: none; border-radius: 8px; background: rgba(255,255,255,.16);
+    color: #fff; font: 700 20px/1 system-ui, sans-serif; cursor: pointer; }
+  #fiche .f-fermer:hover { background: rgba(255,255,255,.32); }
+  #fiche .f-resume { flex: none; padding: 6px 12px; font-size: 13px; background: #eef3f8; border-bottom: 1px solid #dbe3ea; color: #1d2329; }
+  #fiche .f-onglets { flex: none; display: flex; background: #f7f7f5; border-bottom: 1px solid #d9d9d4; }
+  #fiche .f-onglets button { flex: 1; border: none; background: none; padding: 11px 4px; cursor: pointer; color: #4b5560;
+    font: 600 14px "Segoe UI", system-ui, sans-serif; border-bottom: 3px solid transparent; }
+  #fiche .f-onglets button.actif { color: #1f4e79; border-bottom-color: #1f4e79; background: #fff; }
+  #fiche .f-corps { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  #fiche .f-defile { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 16px; }
+  #fiche .f-jours { flex: none; display: flex; gap: 4px; overflow-x: auto; padding: 6px 8px; background: #f7f7f5; border-bottom: 1px solid #e2e2dd; }
+  #fiche .f-jours button { flex: 1; min-width: 0; line-height: 1.25; border: 1px solid #c9ccc8; background: #fff; border-radius: 6px; padding: 5px 2px; cursor: pointer;
+    font: 600 13px "Segoe UI", system-ui, sans-serif; color: #1d2329; }
+  #fiche .f-ciel svg { width: 30px; height: 30px; display: block; margin: 0 auto; }
+  #fiche .f-jours button.weekend { border-color: #1f4e79; color: #1f4e79; }
+  #fiche table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 14px; }
+  #fiche th, #fiche td { padding: 4px 2px; text-align: center; border-bottom: 1px solid #ececec; }
+  #fiche thead th { position: sticky; top: 0; z-index: 2; background: #dfe6ee; color: #2b333b; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  #fiche tr.f-jour td { background: #1f4e79; color: #fff; font-weight: 600; text-align: left; padding: 5px 8px; font-size: 13px; }
+  #fiche tr.f-jour.weekend td { background: #2f7fd0; }
+  #fiche tr.f-modele td { background: #fdf3d8; color: #7a5a00; font-size: 12px; font-style: italic; text-align: left; padding: 4px 8px; }
+  #fiche td.f-heure { font-weight: 600; white-space: nowrap; }
+  #fiche .f-ressenti { display: block; font-size: 11px; color: #5b6670; font-weight: 400; }
+  #fiche .f-fleche { display: inline-block; margin-right: 2px; }
+  #fiche .f-ciel { font-size: 16px; line-height: 1; }
+  #fiche h3 { font-size: 14px; margin: 12px 10px 6px; }
+  #fiche .f-bloc { padding: 0 10px; }
+  #fiche .f-legende { padding: 8px 10px 4px; font-size: 12px; color: #5b6670; line-height: 1.35; }
+  #fiche .f-note { padding: 14px 12px; font-size: 13.5px; color: #4b5560; }
+  #fiche .f-attente { padding: 26px 12px; text-align: center; font-size: 14px; color: #5b6670; }
+  #fiche .f-erreur { padding: 22px 12px; text-align: center; font-size: 14px; color: #a03000; }
+  #fiche .f-reessayer { margin-top: 10px; border: 1px solid #1f4e79; background: #1f4e79; color: #fff; border-radius: 6px;
+    padding: 9px 14px; cursor: pointer; font: 600 14px "Segoe UI", system-ui, sans-serif; }
+  #fiche .petit { font-size: 11.5px; color: #5b6670; }
+  #fiche .cumuls { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+  #fiche .cumuls div { background: #f3efe8; border-radius: 5px; padding: 3px 7px; }
+  #fiche .cumuls b { font-size: 15px; }
+  #fiche .f-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 0 10px; }
+  #fiche .f-cell { border: 1px solid rgba(0,0,0,.08); border-radius: 5px; padding: 5px 2px; text-align: center; font-size: 12px; }
+  #fiche .f-cell b { font-size: 14px; }
+  @media (max-width: 820px) {
+    #fiche { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 94vh; height: 94dvh; border-left: none;
+      border-radius: 14px 14px 0 0; box-shadow: 0 -4px 18px rgba(0,0,0,.3); }
+    #fiche .f-onglets button { font-size: 14.5px; padding: 12px 4px; }
+    #fiche table { font-size: 14px; }
+    #fiche thead th { font-size: 11.5px; }
+  }
 </style>
 </head>
 <body>
@@ -808,7 +862,6 @@ if (Gf) {
   });
 }
 // valeur d'un point fin, ou à défaut celle du point normal voisin (jours sans Météo-France, etc.)
-function serieJour(pt, k, m) { const v = pt[2][k] && pt[2][k][m]; if (v || !pt.fin || pt.__c < 0) return v; const q = F.points[pt.__c]; return q && q[2][k] && q[2][k][m]; }
 function serieHoraire(pt, idx, m) { const v = pt[idx] && pt[idx][m]; if (v || !pt.fin || pt.__c < 0) return v; const q = F.points[pt.__c]; return q && q[idx] && q[idx][m]; }
 // un point normal est « couvert » quand le point fin au même endroit a une valeur
 function couvert(n) {
@@ -942,7 +995,7 @@ function dessinerStations() {
       color: proche && c.manque ? '#8a8a8a' : '#3b2410', dashArray: proche && c.manque ? '2 2' : null,
       fillColor: col || '#ffffff', fillOpacity: col ? 1 : 0.3
     });
-    m.on('click', e => { L.DomEvent.stopPropagation(e); ouvrirStation(s, e.latlng); });
+    m.on('click', e => { L.DomEvent.stopPropagation(e); ouvrirStation(s); });
     coucheStations.addLayer(m);
     pointsStations.push({ s, c });
   }
@@ -1055,13 +1108,7 @@ function histoBoue(c, jourSortie) {
         ? `En orange : ce que le sol a pu sécher chaque jour (évapotranspiration, qui dépend du soleil, du vent, de la chaleur et de l'humidité de l'air, × ${fmt(c.kSec, 2)} pour un sol ${nomSol(c.sol)}). <b>Eau restante estimée au départ : ${fmt(c.boue, 1)} mm.</b>`
         : `Plus le bâton est pâle, moins le jour compte dans le classement (le poids est divisé par 2 tous les 3 jours).`}</div>`;
 }
-function ouvrirStation(s, ll) {
-  const fin = dCompact(P.jours[iFinComplet]);
-  const html = `<h3>${s[1]}</h3><div class="petit">Station Météo-France ${s[0]} · ${s[4] ?? '?'} m · dép. ${s[5]}</div>` +
-    blocCumuls(s) + `<div class="petit">Jusqu'au ${fmtJour(fin, true)} inclus (journée climatologique Météo-France).</div>` +
-    tableauPluie(s);
-  L.popup({ maxWidth: Math.min(360, window.innerWidth * 0.86), maxHeight: Math.round(window.innerHeight * (window.innerWidth <= 820 ? 0.58 : 0.8)), autoPanPaddingTopLeft: [10, 80], autoPanPaddingBottomRight: [10, 130] }).setLatLng(ll).setContent(html).openOn(carte);
-}
+function ouvrirStation(s) { ouvrirFiche(s[2], s[3], { onglet: 'pluie', station: s }); }
 function plusProche(liste, lat, lon, f) {
   let best = null, dmin = Infinity;
   const cl = Math.cos(lat * Math.PI / 180);
@@ -1072,69 +1119,285 @@ function plusProche(liste, lat, lon, f) {
   }
   return [best, dmin];
 }
-let popupAvantClic = false;
-carte.on('preclick', () => { popupAvantClic = carte.getContainer().classList.contains('popup-ouverte'); });
 carte.on('click', e => {
-  // sur téléphone, toucher la carte quand une fenêtre est ouverte la ferme simplement
-  if (popupAvantClic && window.innerWidth <= 820) { popupAvantClic = false; carte.closePopup(); return; }
-  const { lat, lng } = e.latlng;
-  let html = '';
-  if (F) {
-    const [pt, d] = plusProche(F.points.filter((p, n) => !couvert(n)), lat, lng, p => [p[0], p[1]]);
-    if (pt && d < 40) {
-      if (varCourante().special && ou) {
-        const n = pt.__i, c = ou.crit[n], pc = r => r === null ? '—' : Math.round(100 * (1 - r)) + ' %';
+  if (FICHE.ouvert) { fermerFiche(); return; }
+  ouvrirFiche(e.latlng.lat, e.latlng.lng, { onglet: 'previsions' });
+});
+// bloc « Où rouler ? » du lieu cliqué, repris de l'ancienne fenêtre
+function blocOuRouler(pt) {
+  const n = pt.__i, c = ou.crit[n], pc = r => r === null ? '—' : Math.round(100 * (1 - r)) + ' %';
         const zoneTxt = ZONE.actif && ZONE.durees ? (ZONE.durees[n] !== null ? ` · ${Math.floor(ZONE.durees[n] / 3600)} h ${String(Math.round(ZONE.durees[n] / 60) % 60).padStart(2, '0')} de ${ZONE.nom}${ZONE.approx ? ' (estimé)' : ''}` : '') : '';
         const ref = refClassement();
-        html += `<h3>Où rouler ? ${fmtJour(dIso(F.jours[etat.jour]), true)} : mieux que ${ou.score[n] ?? '—'} % ${ref}${zoneTxt}</h3>` +
+  return `<h3>Où rouler ? ${fmtJour(dIso(F.jours[etat.jour]), true)} : mieux que ${ou.score[n] ?? '—'} % ${ref}${zoneTxt}</h3>` +
           `<table><tr><th>Critère</th><th>Valeur ici</th><th>Mieux que</th></tr>` +
           `<tr><td><b>Boue</b>${AVEC_SOL ? ` <span class="petit">sol ${nomSol(c.sol)}${c.sol ? ` : argile ${Math.round(c.sol[0])} %, sable ${Math.round(c.sol[1])} %, cailloux ${Math.round(c.sol[2])} %` : ''}</span>` : ''}</td><td></td><td><b>${pc(ou.rb[n])}</b></td></tr>` +
           `<tr><td style="padding-left:14px">${c.seau !== null ? 'pluie passée − séchage' : 'pluie passée pondérée'}</td><td>${fmt(c.boue, 1)} mm</td><td>${pc(ou.rb0[n])}</td></tr>` +
           (AVEC_SOL ? `<tr><td style="padding-left:14px">humidité du sol au départ (modèle)</td><td>${c.solHum === null ? '—' : Math.round(c.solHum) + ' %'}</td><td>${pc(ou.rs[n])}</td></tr>` : '') +
           `<tr><td>Pluie de ${SORTIE.debut} h à ${SORTIE.fin} h</td><td>${fmt(c.pluie, 1)} mm</td><td>${pc(ou.rp[n])}</td></tr>` +
           `<tr><td>Vent / rafales max (${SORTIE.debut} h – ${SORTIE.fin} h)</td><td>${fmt(c.vent)} / ${fmt(c.raf)} km/h</td><td>${pc(ou.rv[n])}</td></tr></table>` +
-          histoBoue(c, dIso(F.jours[etat.jour])) + `<br>`;
-      }
-      html += `<h3>Prévisions</h3>`;
-      html += `<table><tr><th>Jour</th><th>Pluie de jour</th><th>Pluie 24 h</th><th>Vent</th><th>Rafales</th><th>Soleil</th><th>T°</th></tr>`;
-      F.jours.forEach((j, k) => {
-        const m = modeleDuJour(k), v = serieJour(pt, k, m) || [null, null, null, null, null, null];
-        const td = (i, dec, unite) => `<td>${fmt(v[i], dec)}${v[i] === null || v[i] === undefined ? '' : unite}</td>`;
-        const tag = m !== iMF && iMF >= 0 ? ' <span class="petit">ECMWF</span>' : '';
-        html += `<tr${dIso(j).getDay() === 6 ? ' style="background:#eef3f8"' : ''}${k === etat.jour ? ' style="font-weight:600"' : ''}><td>${fmtJour(dIso(j))}${tag}</td>` +
-          td(0, 1, '') + td(1, 1, '') + td(2, 0, '') + td(3, 0, '') + td(4, 1, ' h') + td(5, 0, '°') + `</tr>`;
-      });
-      html += `</table>`;
-      html += `<div class="petit">Prévisions Météo-France${iMF >= 0 ? ' (ECMWF pour les jours que Météo-France ne couvre pas)' : ''}${pt.fin ? ', grille fine' : ''}. Pluie de jour : de ${F.heures_velo[0]} h à ${F.heures_velo[1]} h ; pluie 24 h : de minuit à minuit ; vent, rafales, soleil et T° : entre ${F.heures_velo[0]} h et ${F.heures_velo[1]} h. Pluie en mm, vent en km/h. Point de grille à ${Math.round(d)} km.</div>`;
-      const heures = Array.from({ length: 16 }, (_, k) => k + 6);
-      const ligne = (titre, serie, pal, dec, dirs) => `<tr><td class="petit" style="text-align:left !important;white-space:nowrap">${titre}</td>` + heures.map(h => {
-        const v = serie ? serie[etat.jour * 24 + h] : null;
-        const c = v === null || v === undefined ? null : couleurContinue(pal, v);
-        const fond = c && c[3] > 0.05 ? `background:rgba(${c[0]|0},${c[1]|0},${c[2]|0},${Math.min(1, c[3]) * .75})` : '';
-        const d = dirs ? dirs[etat.jour * 24 + h] : null;
-        const fl = d === null || d === undefined ? '' : `<span style="display:inline-block;transform:rotate(${(d + 180) % 360}deg);font-size:9px">↑</span>`;
-        return `<td style="${fond}">${v === null || v === undefined ? '—' : (pal === PAL.pluie && v === 0) ? '·' : fmt(v, dec)}${fl}</td>`;
-      }).join('') + `</tr>`;
-      if (pt[3]) {
-        html += `<h3 style="margin-top:8px">Heure par heure, ${fmtJour(dIso(F.jours[etat.jour]), true)} <span class="petit">(${nomModele().split(' (')[0]})</span></h3><table class="horaire"><tr><th></th>${heures.map(h => `<th>${h}h</th>`).join('')}</tr>`;
-        const mj = modeleDuJour(etat.jour);
-        html += ligne('Pluie', serieHoraire(pt, 3, mj), PAL.pluie, 1);
-        html += ligne('Vent', serieHoraire(pt, 4, mj), PAL.vent, 0, serieHoraire(pt, 6, mj));
-        html += ligne('Rafales', serieHoraire(pt, 5, mj), PAL.vent, 0);
-        if (pt[8] || (pt.fin && pt.__c >= 0 && F.points[pt.__c][8])) html += ligne('Temp. °C', serieHoraire(pt, 8, mj), PAL.temp, 0);
-        if (pt[12]) html += ligne('Sol mouillé %', pt[12][mj], PAL.sol, 0);
-        html += `</table><div class="petit">Pluie en mm tombés dans l'heure qui précède (13h = de 12 h à 13 h). Vent et rafales en km/h, la petite flèche montre où va le vent. Température en °C. Jour choisi dans la barre du bas.</div>`;
-      }
-    }
-  }
+  histoBoue(c, dIso(F.jours[etat.jour]));
+}
+
+// ------------------------------------------------------------------ fiche du lieu cliqué
+const PAL_RAF = { seuils: [0, 20, 30, 40, 50, 60, 70, 80, 100],
+  couleurs: ['#eaf2fb', '#cfe0f5', '#a9c8ea', '#7fa9dc', '#5488c8', '#3568ac', '#204b86', '#12325e', '#08182f'], unite: 'km/h' };
+const PAL_PLUIE_F = { seuils: [0, 0.2, 0.5, 1, 2, 5, 10],
+  couleurs: ['#eef6ff', '#d6e9fb', '#b3d5f5', '#8bbde9', '#5f9fd8', '#3579bd', '#1c4f86'], unite: 'mm' };
+const FICHE = { ouvert: false, onglet: 'previsions', lat: null, lon: null, nom: '', station: null, altitude: null, jeton: 0 };
+const cachePrev = {}, cacheLieux = {};
+const ficheEl = document.createElement('div');
+ficheEl.id = 'fiche';
+ficheEl.setAttribute('role', 'dialog');
+ficheEl.setAttribute('aria-label', 'Détail météo du lieu');
+ficheEl.innerHTML = '<div class="f-tete"><div class="f-lieu" id="fLieu"></div><button class="f-fermer" id="fFermer" title="Fermer" aria-label="Fermer le panneau">✕</button></div>' +
+  '<div class="f-resume" id="fResume"></div><div class="f-onglets" id="fOnglets"></div><div class="f-corps" id="fCorps"></div>';
+document.body.appendChild(ficheEl);
+L.DomEvent.disableClickPropagation(ficheEl);
+L.DomEvent.disableScrollPropagation(ficheEl);
+const fLieu = document.getElementById('fLieu'), fResume = document.getElementById('fResume'),
+  fOnglets = document.getElementById('fOnglets'), fCorps = document.getElementById('fCorps');
+document.getElementById('fFermer').onclick = () => fermerFiche();
+const ONGLETS = [['previsions', 'Prévisions'], ['terrain', 'Terrain'], ['pluie', 'Pluie passée']];
+fOnglets.innerHTML = ONGLETS.map(([id, nom]) => `<button data-onglet="${id}">${nom}</button>`).join('');
+fOnglets.querySelectorAll('button').forEach(b => { b.onclick = () => { FICHE.onglet = b.dataset.onglet; majOnglets(); majCorps(); }; });
+function majOnglets() { fOnglets.querySelectorAll('button').forEach(b => b.classList.toggle('actif', b.dataset.onglet === FICHE.onglet)); }
+
+const jourCourt = d => JOURS_SEM[d.getDay()].replace('.', '').replace(/^./, c => c.toUpperCase());
+function styleCellule(c, force) {
+  if (!c || c[3] <= 0.05) return '';
+  const fond = `background:rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${(Math.min(1, c[3]) * (force || 0.75)).toFixed(2)})`;
+  const texte = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255 < 0.55 ? 'color:#fff' : 'color:#1d2329';
+  return ` style="${fond};${texte}"`;
+}
+const SVG_SOLEIL = '<circle cx="12" cy="12" r="5" fill="#ffc21a" stroke="#e08a00" stroke-width="1"/><path d="M12 1.5v3.5M12 19v3.5M1.5 12H5M19 12h3.5M4.6 4.6l2.5 2.5M16.9 16.9l2.5 2.5M4.6 19.4l2.5-2.5M16.9 7.1l2.5-2.5" stroke="#f2a007" stroke-width="2" stroke-linecap="round"/>';
+const SVG_LUNE = '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="#5b6b9a"/>';
+const nuage = (fond, y) => `<path transform="translate(0 ${y || 0})" d="M7 19a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.9 9.6 4.75 4.75 0 0 1 17.5 19z" fill="${fond}" stroke="#4f5b69" stroke-width="1.1" stroke-linejoin="round"/>`;
+const petit = astre => `<g transform="translate(8 -1) scale(.68)">${astre}</g>`;
+const gouttes = '<path d="M8 18l-1.5 4M13 18l-1.5 4M18 18l-1.5 4" stroke="#1668c7" stroke-width="2.2" stroke-linecap="round"/>';
+const flocons = '<g fill="#3aa0e0"><circle cx="7.5" cy="20" r="1.7"/><circle cx="12.5" cy="22" r="1.7"/><circle cx="17.5" cy="20" r="1.7"/></g>';
+function cielIcone(code, jour) {
+  if (code === null || code === undefined) return { t: '—', l: 'ciel inconnu' };
+  const astre = jour ? SVG_SOLEIL : SVG_LUNE, i = (dessin, l) => ({ t: `<svg viewBox="0 0 24 24" aria-hidden="true">${dessin}</svg>`, l });
+  if (code >= 95) return i(nuage('#6b7686', -4) + '<path d="M13 12l-5 7h3.5l-1.5 5 6-7.5h-3.5l2-4.5z" fill="#ffd000" stroke="#a86b00" stroke-width=".8"/>', 'orage');
+  if (code >= 85) return i(petit(astre) + nuage('#c3cbd5', -3) + flocons, 'averses de neige');
+  if (code >= 80) return i(petit(astre) + nuage('#c3cbd5', -3) + gouttes, 'averses');
+  if (code >= 71) return i(nuage('#c3cbd5', -3) + flocons, 'neige');
+  if (code >= 61) return i(nuage('#8d99a8', -3) + gouttes, code >= 66 ? 'pluie verglaçante' : 'pluie');
+  if (code >= 51) return i(nuage('#c3cbd5', -3) + gouttes, code >= 56 ? 'bruine verglaçante' : 'bruine');
+  if (code >= 45) return i('<path d="M3 7h18M5 11h16M3 15h18M6 19h13" stroke="#7d8794" stroke-width="2.2" stroke-linecap="round"/>', 'brouillard');
+  if (code === 3) return i(nuage('#aeb8c4'), 'ciel couvert');
+  if (code === 2) return i(petit(astre) + nuage('#d5dbe3', 2), 'nuages et éclaircies');
+  if (code === 1) return i(astre + '<g transform="translate(8 9) scale(.66)">' + nuage('#e4e8ee') + '</g>', jour ? 'peu nuageux' : 'peu nuageux, nuit');
+  return i(astre, jour ? 'soleil' : 'ciel clair, nuit');
+}
+function texteSoleil(sec, pas) {
+  if (sec === null || sec === undefined) return '';
+  const min = Math.round(sec / 60);
+  if (pas === 1) return min >= 1 ? min + "'" : '';
+  const hh = Math.floor(min / 60), mm = min % 60;
+  if (hh && mm) return hh + ' h ' + String(mm).padStart(2, '0');
+  if (hh) return hh + ' h';
+  return mm >= 1 ? mm + "'" : '';
+}
+async function nomLieu(lat, lon) {
+  const cle = lat.toFixed(3) + ',' + lon.toFixed(3);
+  if (cle in cacheLieux) return cacheLieux[cle];
+  try {
+    const r = await fetch(`https://data.geopf.fr/geocodage/reverse?lon=${lon.toFixed(5)}&lat=${lat.toFixed(5)}&limit=1`);
+    if (!r.ok) return '';
+    const j = await r.json(), p = (j.features || [])[0];
+    if (!p) return '';
+    return (cacheLieux[cle] = p.properties.city || p.properties.name || p.properties.label || '');
+  } catch (e) { return ''; }
+}
+async function donneesPrev(lat, lon) {
+  const cle = lat.toFixed(2) + ',' + lon.toFixed(2), c = cachePrev[cle];
+  if (c && Date.now() - c.t < 30 * 60000) return c.d;
+  const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(4) + '&longitude=' + lon.toFixed(4) +
+    '&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,weather_code,sunshine_duration,is_day' +
+    '&models=meteofrance_seamless,ecmwf_ifs025&forecast_days=7&timezone=Europe%2FParis');
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const d = await r.json();
+  cachePrev[cle] = { t: Date.now(), d };
+  return d;
+}
+function fichePoint() {
+  if (!F || FICHE.lat === null) return { pt: null, d: null };
+  const [pt, d] = plusProche(F.points.filter((p, n) => !couvert(n)), FICHE.lat, FICHE.lon, p => [p[0], p[1]]);
+  return pt && d < 40 ? { pt, d } : { pt: null, d };
+}
+function resumeFiche() {
+  const m = [];
   if (P) {
-    const [ps, ds] = plusProche(pointsStations, lat, lng, p => [p.s[2], p.s[3]]);
-    if (ps) {
-      html += `<h3 style="margin-top:10px">Pluie tombée : ${ps.s[1]}</h3><div class="petit">Station la plus proche, à ${Math.round(ds)} km · ${ps.s[4] ?? '?'} m</div>` + blocCumuls(ps.s);
+    const [ps] = plusProche(pointsStations, FICHE.lat, FICHE.lon, p => [p.s[2], p.s[3]]);
+    if (ps) m.push(`Pluie passée 3 j : <b>${fmt(cumul(ps.s[6], 3).somme, 1)}</b> mm · 5 j : <b>${fmt(cumul(ps.s[6], 5).somme, 1)}</b> mm`);
+  }
+  const { pt } = fichePoint();
+  if (pt) {
+    const s = solDe(pt);
+    if (s) {
+      const mj = modeleDuJour(etat.jour), sh = pt[12] && pt[12][mj] ? pt[12][mj][etat.jour * 24 + etat.heure] : null;
+      m.push(`Sol ${nomSol(s)}${sh === null || sh === undefined ? '' : ` · mouillé à <b>${Math.round(sh)} %</b>`}`);
     }
   }
-  if (html) L.popup({ maxWidth: Math.min(560, window.innerWidth * 0.86), maxHeight: Math.round(window.innerHeight * (window.innerWidth <= 820 ? 0.58 : 0.8)), autoPanPaddingTopLeft: [10, 80], autoPanPaddingBottomRight: [10, 130] }).setLatLng(e.latlng).setContent(html).openOn(carte);
+  return m.length ? m.join(' · ') : 'Pas de résumé disponible pour ce lieu.';
+}
+function majEntete() {
+  const nom = FICHE.nom || (FICHE.lat === null ? '' : FICHE.lat.toFixed(3).replace('.', ',') + ' / ' + FICHE.lon.toFixed(3).replace('.', ','));
+  fLieu.innerHTML = nom + (FICHE.altitude === null || FICHE.altitude === undefined ? '' : ` <span class="f-alt">${Math.round(FICHE.altitude)} m</span>`);
+  fResume.innerHTML = resumeFiche();
+}
+function ouvrirFiche(lat, lon, opts) {
+  opts = opts || {};
+  FICHE.ouvert = true;
+  FICHE.lat = lat; FICHE.lon = lon;
+  FICHE.station = opts.station || null;
+  FICHE.onglet = opts.onglet || 'previsions';
+  FICHE.altitude = FICHE.station ? FICHE.station[4] : null;
+  FICHE.nom = FICHE.station ? FICHE.station[1] : '';
+  FICHE.jeton++;
+  ficheEl.classList.add('ouvert');
+  majOnglets(); majEntete(); majCorps();
+  if (!FICHE.station) {
+    const jeton = FICHE.jeton;
+    nomLieu(lat, lon).then(n => { if (n && jeton === FICHE.jeton) { FICHE.nom = n; majEntete(); } });
+  }
+}
+function fermerFiche() {
+  if (!FICHE.ouvert) return;
+  FICHE.ouvert = false; FICHE.jeton++;
+  ficheEl.classList.remove('ouvert');
+}
+function majCorps() {
+  if (!FICHE.ouvert) return;
+  if (FICHE.onglet === 'terrain') corpsTerrain();
+  else if (FICHE.onglet === 'pluie') corpsPluie();
+  else corpsPrevisions();
+}
+function rafraichirFiche() {
+  if (!FICHE.ouvert) return;
+  majEntete();
+  if (FICHE.onglet === 'terrain') corpsTerrain();
+}
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape' || !FICHE.ouvert) return;
+  if (ev.target && ev.target.tagName === 'INPUT') return;
+  fermerFiche();
 });
+function vuePrevisions(d) {
+  const h = d.hourly, t = h.time || [];
+  const kMF = 'meteofrance_seamless', kEC = 'ecmwf_ifs025';
+  const brut = (nom, i, mod) => { const a = h[nom + '_' + mod]; const v = a ? a[i] : null; return v === undefined ? null : v; };
+  const val = (nom, i) => { const a = brut(nom, i, kMF); return a === null ? brut(nom, i, kEC) : a; };
+  const somme = (nom, i, n) => { let s = 0, ok = false; for (let k = Math.max(0, i - n + 1); k <= i; k++) { const v = val(nom, k); if (v !== null) { s += v; ok = true; } } return ok ? s : null; };
+  const maxi = (nom, i, n) => { let m = null; for (let k = Math.max(0, i - n + 1); k <= i; k++) { const v = val(nom, k); if (v !== null) m = m === null ? v : Math.max(m, v); } return m; };
+  const debut = new Date(); debut.setMinutes(0, 0, 0);
+  let i0 = t.findIndex(s => new Date(s).getTime() >= debut.getTime());
+  if (i0 < 0) i0 = 0;
+  const lignes = [];
+  for (let i = i0; i <= Math.min(i0 + 47, t.length - 1); i++) lignes.push([i, 1]);
+  for (let i = i0 + 48; i < t.length; i += 3) lignes.push([i, 3]);
+  let html = '', jourPrec = '', modelePrec = null;
+  const jours = [];
+  lignes.forEach(([i, pas]) => {
+    const jour = t[i].slice(0, 10);
+    if (jour !== jourPrec) {
+      const dj = dIso(jour), we = dj.getDay() === 0 || dj.getDay() === 6;
+      html += `<tr class="f-jour${we ? ' weekend' : ''}" data-jour="${jour}"><td colspan="8">${fmtJour(dj, true)}</td></tr>`;
+      jours.push([jour, dj, we]);
+      jourPrec = jour;
+    }
+    const mod = brut('temperature_2m', i, kMF) !== null ? 'MF' : 'EC';
+    if (modelePrec === 'MF' && mod === 'EC') html += `<tr class="f-modele"><td colspan="8">à partir d'ici : modèle ECMWF</td></tr>`;
+    modelePrec = mod;
+    const temp = val('temperature_2m', i), ress = val('apparent_temperature', i), hum = val('relative_humidity_2m', i);
+    const vent = val('wind_speed_10m', i), dir = val('wind_direction_10m', i);
+    const raf = maxi('wind_gusts_10m', i, pas), pluie = somme('precipitation', i, pas);
+    const soleil = somme('sunshine_duration', i, pas), code = maxi('weather_code', i, pas), journee = val('is_day', i);
+    const voile = code === 3 && journee !== 0 && soleil !== null && soleil >= 0.75 * 3600 * pas;
+    const ci = voile ? { t: cielIcone(2, true).t, l: 'soleil voilé' } : cielIcone(code, journee !== 0);
+    const ct = temp === null ? null : couleurContinue(PAL.temp, temp);
+    const cr = raf === null ? null : couleurContinue(PAL_RAF, raf);
+    const cp = !pluie ? null : couleurContinue(PAL_PLUIE_F, pluie);
+    const txtSol = texteSoleil(soleil, pas);
+    const aSol = soleil === null ? 0 : Math.min(1, soleil / (3600 * pas));
+    const stSol = txtSol ? ` style="background:rgba(250,214,60,${(0.15 + 0.7 * aSol).toFixed(2)})"` : '';
+    html += `<tr><td class="f-heure">${t[i].slice(11, 13)}h</td>` +
+      `<td title="${ci.l}" aria-label="${ci.l}"><span class="f-ciel">${ci.t}</span></td>` +
+      `<td${styleCellule(ct)}>${temp === null ? '—' : fmt(temp) + '°'}${ress === null ? '' : `<span class="f-ressenti">${fmt(ress)}°</span>`}</td>` +
+      `<td>${hum === null ? '—' : fmt(hum) + ' %'}</td>` +
+      `<td>${vent === null ? '—' : (dir === null ? '' : `<span class="f-fleche" style="transform:rotate(${(dir + 180) % 360}deg)">↑</span> `) + fmt(vent)}</td>` +
+      `<td${styleCellule(cr)}>${raf === null ? '—' : fmt(raf)}</td>` +
+      `<td${styleCellule(cp)}>${pluie === null ? '—' : pluie === 0 ? '·' : fmt(pluie, 1)}</td>` +
+      `<td${stSol}>${txtSol}</td></tr>`;
+  });
+  const boutons = jours.map(([j, dj, we]) => `<button data-jour="${j}"${we ? ' class="weekend"' : ''}>${jourCourt(dj)}<br>${dj.getDate()}</button>`).join('');
+  return `<div class="f-jours">${boutons}</div><div class="f-defile">` +
+    `<table><colgroup><col style="width:12%"><col style="width:10%"><col style="width:13%"><col style="width:11%"><col style="width:14%"><col style="width:10%"><col style="width:12%"><col style="width:18%"></colgroup>` +
+    `<thead><tr><th>Heure</th><th>Ciel</th><th>T°</th><th>Hum.</th><th>Vent</th><th>Raf.</th><th>Pluie</th><th>Soleil</th></tr></thead>` +
+    `<tbody>${html}</tbody></table>` +
+    `<div class="f-legende">Heures pleines sur 48 h, puis toutes les 3 h. Une ligne de 3 h résume les 3 heures qui précèdent : pluie et soleil additionnés, rafales et temps les plus forts, température, ressenti, humidité et vent à l'heure indiquée. Modèle Météo-France, puis ECMWF quand Météo-France s'arrête. Pluie en mm, vent et rafales en km/h, la flèche montre où va le vent.</div></div>`;
+}
+async function corpsPrevisions() {
+  const jeton = FICHE.jeton, lat = FICHE.lat, lon = FICHE.lon;
+  const valide = () => jeton === FICHE.jeton && FICHE.ouvert && FICHE.onglet === 'previsions';
+  fCorps.innerHTML = '<div class="f-defile"><div class="f-attente">Chargement des prévisions…</div></div>';
+  let d;
+  try { d = await donneesPrev(lat, lon); }
+  catch (e) {
+    if (!valide()) return;
+    fCorps.innerHTML = '<div class="f-defile"><div class="f-erreur">Les prévisions n\'ont pas pu être chargées.<br>Vérifie la connexion puis réessaie.<br><button class="f-reessayer">Réessayer</button></div></div>';
+    fCorps.querySelector('.f-reessayer').onclick = () => corpsPrevisions();
+    return;
+  }
+  if (!valide()) return;
+  if (d.elevation !== undefined && d.elevation !== null && FICHE.altitude === null) { FICHE.altitude = d.elevation; majEntete(); }
+  fCorps.innerHTML = vuePrevisions(d);
+  const defile = fCorps.querySelector('.f-defile');
+  fCorps.querySelectorAll('.f-jours button').forEach(b => {
+    b.onclick = () => {
+      const cible = defile.querySelector(`tr[data-jour="${b.dataset.jour}"]`);
+      if (!cible) return;
+      const th = defile.querySelector('thead');
+      defile.scrollTop += cible.getBoundingClientRect().top - defile.getBoundingClientRect().top - (th ? th.offsetHeight : 0);
+    };
+  });
+}
+function corpsTerrain() {
+  const { pt, d } = fichePoint();
+  if (!pt) {
+    fCorps.innerHTML = '<div class="f-defile"><div class="f-note">Ce lieu est hors de la zone couverte par la grille de prévision (France métropolitaine) : le sol et « Où rouler ? » n\'y sont pas disponibles.</div></div>';
+    return;
+  }
+  const s = solDe(pt), mj = modeleDuJour(etat.jour), dj = dIso(F.jours[etat.jour]);
+  let html = '<div class="f-defile">';
+  html += `<h3>Sol au point de grille le plus proche (${Math.round(d)} km)</h3><div class="f-bloc">` +
+    (s ? `<div><b>${nomSol(s)}</b> : argile ${Math.round(s[0])} %, sable ${Math.round(s[1])} %, cailloux ${Math.round(s[2])} %.</div>`
+      : '<div>Nature du sol inconnue ici.</div>') + '</div>';
+  const serie = pt[12] && pt[12][mj] ? pt[12][mj] : null;
+  if (serie) {
+    html += `<h3>Sol mouillé %, ${fmtJour(dj, true)} <span class="petit">(${nomModele().split(' (')[0]})</span></h3><div class="f-grille">`;
+    for (let h = 6; h <= 21; h++) {
+      const v = serie[etat.jour * 24 + h];
+      const c = v === null || v === undefined ? null : couleurContinue(PAL.sol, v);
+      html += `<div class="f-cell"${styleCellule(c, 0.8)}>${h} h<br><b>${v === null || v === undefined ? '—' : Math.round(v) + ' %'}</b></div>`;
+    }
+    html += '</div><div class="f-legende">Part de l\'eau que ce sol retient normalement : au-delà de 100 %, il est gorgé d\'eau.</div>';
+  } else html += '<div class="f-note">Pas d\'humidité du sol pour ce point.</div>';
+  if (varCourante().special && ou) html += `<div class="f-bloc">${blocOuRouler(pt)}</div>`;
+  fCorps.innerHTML = html + '</div>';
+}
+function corpsPluie() {
+  if (!P) { fCorps.innerHTML = '<div class="f-defile"><div class="f-note">Pluie mesurée indisponible.</div></div>'; return; }
+  const [ps, ds] = plusProche(pointsStations, FICHE.lat, FICHE.lon, p => [p.s[2], p.s[3]]);
+  const st = FICHE.station || (ps ? ps.s : null);
+  if (!st) { fCorps.innerHTML = '<div class="f-defile"><div class="f-note">Aucune station mesurée à proximité.</div></div>'; return; }
+  const dist = FICHE.station ? 0 : ds, fin = dCompact(P.jours[iFinComplet]);
+  fCorps.innerHTML = '<div class="f-defile"><div class="f-bloc">' +
+    `<h3>${st[1]}</h3><div class="petit">Station Météo-France ${st[0]} · ${st[4] ?? '?'} m · dép. ${st[5]}${dist >= 1 ? ` · à ${Math.round(dist)} km du lieu cliqué` : ''}</div>` +
+    blocCumuls(st) + `<div class="petit">Jusqu'au ${fmtJour(fin, true)} inclus (journée climatologique Météo-France).</div>` +
+    tableauPluie(st) + '</div></div>';
+}
 
 // ------------------------------------------------------------------ panneau
 function boutons(id, items, actif, onclick) {
@@ -1338,7 +1601,7 @@ function majPanneau() {
     attente = setTimeout(() => { dessinerGrille(); dessinerEtiquettes(); }, 250);
   });
 })();
-function maj() { dessinerDepart(); dessinerGrille(); dessinerEtiquettes(); dessinerFleches(); majPanneau(); }
+function maj() { dessinerDepart(); dessinerGrille(); dessinerEtiquettes(); dessinerFleches(); majPanneau(); rafraichirFiche(); }
 
 dessinerStations();
 maj();
