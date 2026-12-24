@@ -1226,11 +1226,15 @@ function fichePoint() {
   const [pt, d] = plusProche(F.points.filter((p, n) => !couvert(n)), FICHE.lat, FICHE.lon, p => [p[0], p[1]]);
   return pt && d < 40 ? { pt, d } : { pt: null, d };
 }
+function stationProche(lat, lon) {
+  if (!P || !P.stations || !P.stations.length) return [null, null];
+  return plusProche(P.stations, lat, lon, s => [s[2], s[3]]);
+}
 function resumeFiche() {
   const m = [];
   if (P) {
-    const [ps] = plusProche(pointsStations, FICHE.lat, FICHE.lon, p => [p.s[2], p.s[3]]);
-    if (ps) m.push(`Pluie passée 3 j : <b>${fmt(cumul(ps.s[6], 3).somme, 1)}</b> mm · 5 j : <b>${fmt(cumul(ps.s[6], 5).somme, 1)}</b> mm`);
+    const [ps] = stationProche(FICHE.lat, FICHE.lon);
+    if (ps) m.push(`Pluie passée 3 j : <b>${fmt(cumul(ps[6], 3).somme, 1)}</b> mm · 5 j : <b>${fmt(cumul(ps[6], 5).somme, 1)}</b> mm`);
   }
   const { pt } = fichePoint();
   if (pt) {
@@ -1389,8 +1393,8 @@ function corpsTerrain() {
 }
 function corpsPluie() {
   if (!P) { fCorps.innerHTML = '<div class="f-defile"><div class="f-note">Pluie mesurée indisponible.</div></div>'; return; }
-  const [ps, ds] = plusProche(pointsStations, FICHE.lat, FICHE.lon, p => [p.s[2], p.s[3]]);
-  const st = FICHE.station || (ps ? ps.s : null);
+  const [ps, ds] = stationProche(FICHE.lat, FICHE.lon);
+  const st = FICHE.station || ps;
   if (!st) { fCorps.innerHTML = '<div class="f-defile"><div class="f-note">Aucune station mesurée à proximité.</div></div>'; return; }
   const dist = FICHE.station ? 0 : ds, fin = dCompact(P.jours[iFinComplet]);
   fCorps.innerHTML = '<div class="f-defile"><div class="f-bloc">' +
