@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Ajoute le bouton de geolocalisation dans la barre de recherche de modele_carte.html.
+"""Ajoute le bouton de géolocalisation dans la barre de recherche de modele_carte.html.
 
-Chaque remplacement est verifie : il doit tomber exactement une fois.
-Si le bouton est deja present, le script ne fait rien (evite une boucle)."""
+Chaque remplacement est vérifié : il doit tomber exactement une fois.
+Si le bouton est déjà présent, le script ne fait rien (évite une boucle)."""
 import io
 import sys
 
@@ -46,12 +46,12 @@ ALLER_NEW = (
 
 CLIC_OLD = "  carte.on('click', () => { liste.innerHTML = ''; });"
 CLIC_NEW = (
-    "  // bouton de geolocalisation : place la carte sur la position de l'appareil\n"
+    "  // bouton de géolocalisation : place la carte sur la position de l'appareil\n"
     "  const boutonGeo = document.getElementById('boutonGeo');\n"
     "  const message = t => { liste.innerHTML = '<div class=\"recherche-vide\">' + t + '</div>'; };\n"
     "  boutonGeo.addEventListener('click', ev => {\n"
     "    L.DomEvent.stop(ev);\n"
-    "    if (!navigator.geolocation) { message(\"La geolocalisation n'est pas disponible sur cet appareil.\"); return; }\n"
+    "    if (!navigator.geolocation) { message(\"La géolocalisation n'est pas disponible sur cet appareil.\"); return; }\n"
     "    boutonGeo.disabled = true; boutonGeo.classList.add('attente');\n"
     "    message('Recherche de votre position...');\n"
     "    navigator.geolocation.getCurrentPosition(async pos => {\n"
@@ -68,9 +68,9 @@ CLIC_NEW = (
     "      aller({ nom, lat, lon }, 13);\n"
     "    }, err => {\n"
     "      boutonGeo.disabled = false; boutonGeo.classList.remove('attente');\n"
-    "      message(err.code === 1 ? \"Vous avez refuse la geolocalisation. Autorisez-la dans les reglages du navigateur pour ce site.\"\n"
-    "        : err.code === 3 ? \"La position n'a pas ete trouvee a temps. Reessayez dehors ou pres d'une fenetre.\"\n"
-    "        : \"Position indisponible. Verifiez que la localisation est activee sur l'appareil.\");\n"
+    "      message(err.code === 1 ? \"Vous avez refusé la géolocalisation. Autorisez-la dans les réglages du navigateur pour ce site.\"\n"
+    "        : err.code === 3 ? \"La position n'a pas été trouvée à temps. Réessayez dehors ou près d'une fenêtre.\"\n"
+    "        : \"Position indisponible. Vérifiez que la localisation est activée sur l'appareil.\");\n"
     "    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });\n"
     "  });\n"
     "  carte.on('click', () => { liste.innerHTML = ''; });"
@@ -90,19 +90,19 @@ def main():
         texte = f.read()
 
     if "recherche-geo" in texte:
-        print("Bouton deja present : rien a faire.")
+        print("Bouton déjà présent : rien à faire.")
         return 0
 
     for vieux, neuf in REMPLACEMENTS:
         n = texte.count(vieux)
         if n != 1:
-            print("ECHEC : motif trouve %d fois au lieu de 1 :\n%s" % (n, vieux[:120]))
+            print("ECHEC : motif trouvé %d fois au lieu de 1 :\n%s" % (n, vieux[:120]))
             return 1
         texte = texte.replace(vieux, neuf)
 
     with io.open(CHEMIN, "w", encoding="utf-8", newline="") as f:
         f.write(texte)
-    print("Patch applique : %d remplacements." % len(REMPLACEMENTS))
+    print("Patch appliqué : %d remplacements." % len(REMPLACEMENTS))
     return 0
 
 
