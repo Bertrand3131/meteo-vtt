@@ -31,6 +31,28 @@
   .zone { background: #eef3f8; border-radius: 6px; padding: 6px 8px; margin: 2px 0 8px; }
   .petitBouton { border: 1px solid #c9ccc8; background: #fff; border-radius: 5px; padding: 3px 8px; font: inherit; cursor: pointer; }
   .note { font-size: 12px; color: #5b6670; margin: 2px 0 4px; }
+  #resume { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #eef3f8; border-radius: 6px;
+    padding: 6px 8px; margin: 0 0 10px; font-size: 12px; color: #4b5560; }
+  #resume button { flex: none; border: 1px solid #c9ccc8; background: #fff; border-radius: 5px; padding: 3px 7px;
+    font: inherit; font-size: 11.5px; cursor: pointer; color: #1d2329; }
+  #resume button:hover { border-color: #8c949b; }
+  .bloc { border: 1px solid #e2e2dd; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+  .bloc-titre { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #1d2329; }
+  .bloc-ou { border: 1.5px solid #1f4e79; transition: opacity .2s; }
+  .bloc-ou .bloc-titre { color: #1f4e79; }
+  #ouCorps { transition: opacity .2s; }
+  #choixVar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #choixVar button { padding: 7px 2px; }
+  #choixVar button.large { grid-column: 1 / -1; }
+  .ligne-affichage { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 12px; color: #4b5560; }
+  .ligne-affichage #btnVisible { flex: 1; border: 1px solid #c9ccc8; background: #fff; border-radius: 6px; padding: 5px;
+    font: inherit; font-size: 12.5px; cursor: pointer; color: #1d2329; }
+  .ligne-affichage #btnVisible.actif { background: #1f4e79; border-color: #1f4e79; color: #fff; }
+  .ligne-affichage input { width: 64px; }
+  .ligne-affichage #vTransparence { white-space: nowrap; }
+  .aide { border: 1px solid #e2e2dd; border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; font-size: 12px; }
+  .aide summary { cursor: pointer; font-weight: 600; color: #1d2329; }
+  .aide p { margin: 6px 0 0; color: #5b6670; font-size: 11.5px; }
   .legende { margin: 6px 0 2px; }
   .legende .barre { display: flex; height: 12px; border-radius: 3px; overflow: hidden; border: 1px solid #c9ccc8; }
   .legende .barre span { flex: 1; }
@@ -145,6 +167,9 @@
     #barreHeures .detail { display: none; }
     #barreHeures button { width: 34px; height: 32px; }
     #legVert { top: 140px; transform: scale(.72); transform-origin: top left; }
+    .ligne-affichage { gap: 4px; }
+    .ligne-affichage input { width: 44px; }
+    .ligne-affichage #btnVisible { min-width: 0; padding: 5px 2px; }
     .recherche { width: 210px; }
     .recherche input { font-size: 15px; padding: 9px 10px; }
     .recherche-geo { width: 40px; }
@@ -222,17 +247,33 @@
     <div class="maj" id="maj"></div>
     <div id="alertes"></div>
 
-    <h2>Points : pluie tombée (mesurée) <span class="ico ico-point" title="Sur la carte : un point par station"></span></h2>
-    <div class="groupe" id="choixPluie"></div>
-    <div class="note" id="notePluie"></div>
-    <div class="legende" id="legPluie"></div>
+    <div id="resume"><span id="resumeTxt"></span><button id="btnReinit" title="Revenir à « Où rouler ? » affiché">Réinitialiser</button></div>
 
-    <h2>Fond de carte : prévision <span class="ico ico-carre" title="Sur la carte : des carrés de couleur d'environ 28 km"></span></h2>
-    <div class="groupe" id="choixVar"></div>
-    <div class="groupe" id="choixModele"></div>
-    <div style="font-size:12.5px;margin:2px 0 6px"><label style="display:inline-block;width:142px">Couleurs : transparence</label><input type="range" style="width:110px;vertical-align:middle" min="0" max="85" id="transparence"> <span id="vTransparence"></span></div>
-    <div class="note" id="notePrev"></div>
-    <div id="reglagesOu" style="display:none;font-size:12.5px;margin:4px 0 6px">
+    <div class="bloc">
+      <p class="bloc-titre">1 · Pluie tombée (mesurée) <span class="ico ico-point" title="Sur la carte : un point par station"></span></p>
+      <div class="groupe" id="choixPluie"></div>
+      <div class="note" id="notePluie"></div>
+      <div class="legende" id="legPluie"></div>
+    </div>
+
+    <div class="bloc">
+      <p class="bloc-titre">2 · Fond de carte (prévision) <span class="ico ico-carre" title="Sur la carte : des carrés de couleur d'environ 28 km"></span></p>
+      <div class="groupe" id="choixVar"></div>
+      <div class="ligne-affichage">
+        <span>Affichage</span>
+        <button id="btnVisible" type="button"></button>
+        <span>Transp.</span>
+        <input type="range" min="0" max="85" id="transparence">
+        <span id="vTransparence"></span>
+      </div>
+      <div class="note" id="notePrev"></div>
+    </div>
+
+    <div class="bloc bloc-ou" id="reglagesOu" style="font-size:12.5px">
+      <p class="bloc-titre">3 · Réglages « Où rouler ? »</p>
+      <label style="display:block;margin:0 0 6px"><input type="checkbox" id="ouActif"> <b>Afficher « Où rouler ? » sur la carte</b></label>
+      <div id="ouCorps">
+      <p class="note" id="noteOu"></p>
       <div style="margin-bottom:6px"><label><input type="checkbox" id="ecranActif"> <b>Comparer à ce que je vois</b></label>
         <div class="note" style="margin:2px 0 0 20px">Le classement se refait sur la partie de la carte affichée : en zoomant sur ton coin, les écarts ressortent du rouge au vert.</div></div>
       <div class="zone">
@@ -245,16 +286,21 @@
       </div>
       <div style="margin-bottom:6px"><b>Je roule de</b> <select id="sortieDebut"></select> à <select id="sortieFin"></select></div>
       <div style="margin-bottom:3px;color:#4b5560">Importance de chaque critère :</div>
-      <div><label style="display:inline-block;width:142px">Boue (sol mouillé)</label><input type="range" style="width:110px;vertical-align:middle" min="0" max="100" id="poidsBoue"> <span id="vBoue"></span></div>
+      <div><label style="display:inline-block;width:142px">Boue (humidité du sol)</label><input type="range" style="width:110px;vertical-align:middle" min="0" max="100" id="poidsBoue"> <span id="vBoue"></span></div>
       <div><label style="display:inline-block;width:142px">Pluie pendant la sortie</label><input type="range" style="width:110px;vertical-align:middle" min="0" max="100" id="poidsPluie"> <span id="vPluie"></span></div>
       <div><label style="display:inline-block;width:142px">Vent et rafales</label><input type="range" style="width:110px;vertical-align:middle" min="0" max="100" id="poidsVent"> <span id="vVent"></span></div>
+      </div>
     </div>
 
-    <div class="pied">
-      Le jour se choisit dans la barre en bas de la carte. Passe la souris sur la carte pour lire la valeur ; clique n'importe où pour voir les prévisions jour par jour des deux modèles et la pluie de la station la plus proche.<br><br>
-      Pluie mesurée : stations Météo-France, données quotidiennes publiques (data.gouv.fr). Prévisions : <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a> (modèles Météo-France et ECMWF). Sol : SoilGrids 2.0 (ISRIC, CC BY 4.0). Fond et noms : Esri, OpenTopoMap, CyclOSM, IGN (dont photos aériennes) (données © OpenStreetMap). Recherche : IGN / Base adresse nationale.<br>
-      Pour comparer : <a href="https://www.meteociel.fr/climatologie/climato.php" target="_blank">Meteociel climato</a>
-    </div>
+    <details class="aide">
+      <summary>Comment utiliser la carte</summary>
+      <p>Le jour se choisit dans la barre en bas de la carte. Passe la souris sur la carte pour lire la valeur ; clique n'importe où pour voir les prévisions jour par jour des deux modèles et la pluie de la station la plus proche.</p>
+    </details>
+    <details class="aide">
+      <summary>Sources et crédits</summary>
+      <p>Pluie mesurée : stations Météo-France, données quotidiennes publiques (data.gouv.fr). Prévisions : <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a> (modèles Météo-France et ECMWF). Sol : SoilGrids 2.0 (ISRIC, CC BY 4.0). Fond et noms : Esri, OpenTopoMap, CyclOSM, IGN (dont photos aériennes) (données © OpenStreetMap). Recherche : IGN / Base adresse nationale.<br>
+      Pour comparer : <a href="https://www.meteociel.fr/climatologie/climato.php" target="_blank">Meteociel climato</a></p>
+    </details>
   </div>
   <div id="carte"></div>
 </div>
@@ -358,19 +404,20 @@ const fmt = (v, dec = 0) => (v === null || v === undefined) ? '—' : (dec ? v.t
 
 // ------------------------------------------------------------------ état
 const VARS = [
-  { id: 0, nom: 'Pluie', aide: 'pluie prévue heure par heure (mm tombés en 1 h)', pal: 'pluie', dec: 1, ecart: 2, horaire: 3 },
-  { id: 2, nom: 'Vent', aide: 'vent moyen à 10 m, heure par heure', horaire: 4, pal: 'vent', dec: 0, ecart: 10 },
-  { id: 3, nom: 'Rafales', aide: 'rafales heure par heure', horaire: 5, pal: 'vent', dec: 0, ecart: 15 },
+  { id: 0, nom: 'Pluie prévue', aide: 'pluie prévue heure par heure (mm tombés en 1 h)', pal: 'pluie', dec: 1, ecart: 2, horaire: 3 },
+  { id: 2, nom: 'Vent', aide: "vent moyen à 10 m, heure par heure ; les rafales s'affichent au survol", horaire: 4, pal: 'vent', dec: 0, ecart: 10 },
   { id: 4, nom: 'Soleil', aide: 'heures de soleil entre 8 h et 18 h', pal: 'soleil', dec: 1, ecart: 2 },
-  { id: 9, nom: 'Où rouler ?', aide: 'classement relatif', pal: 'ou', dec: 0, special: true },
   { id: 5, nom: 'Température', aide: 'température à 2 m, heure par heure', pal: 'temp', dec: 0, ecart: 3, horaire: 8 },
-  ...((D && D.prevision && D.prevision.points.some(p => p[10])) ? [{ id: 6, nom: 'Sol mouillé', aide: "humidité du sol en surface (0-7 cm, ECMWF), en % de l'eau que ce sol retient normalement : au-delà de 100 % il est gorgé d'eau", pal: 'sol', dec: 0, ecart: 10, horaire: 12 }] : []),
+  ...((D && D.prevision && D.prevision.points.some(p => p[10])) ? [{ id: 6, nom: 'Humidité du sol', aide: "humidité du sol en surface (0-7 cm, ECMWF), en % de l'eau que ce sol retient normalement : au-delà de 100 % il est gorgé d'eau", pal: 'sol', dec: 0, ecart: 10, horaire: 12 }] : []),
 ];
-const etat = { nPluie: 10, jour: 0, variable: 0, modele: 0, heure: 13 };
+// « Où rouler ? » n'est plus une couche du bloc 2 : c'est une case à cocher du bloc 3
+const VAR_OU = { id: 9, nom: 'Où rouler ?', aide: 'classement relatif', pal: 'ou', dec: 0, special: true };
+const etat = { nPluie: 10, jour: 0, variable: 0, modele: 0, heure: 13, ou: false };
 try { Object.assign(etat, JSON.parse(localStorage.getItem('meteoVTT') || '{}')); } catch (e) {}
+if (etat.variable === 9) { etat.ou = true; etat.variable = 0; }   // ancien réglage : « Où rouler ? » était une couche
 if (!VARS.some(v => v.id === etat.variable)) etat.variable = 0;
-const varCourante = () => VARS.find(v => v.id === etat.variable);
-function sauver() { try { localStorage.setItem('meteoVTT', JSON.stringify({ nPluie: etat.nPluie, variable: etat.variable, modele: etat.modele, heure: etat.heure, v2: 1 })); } catch (e) {} }
+const varCourante = () => etat.ou ? VAR_OU : VARS.find(v => v.id === etat.variable);
+function sauver() { try { localStorage.setItem('meteoVTT', JSON.stringify({ nPluie: etat.nPluie, variable: etat.variable, modele: etat.modele, heure: etat.heure, ou: etat.ou, v2: 1 })); } catch (e) {} }
 
 const P = D && D.pluie, F = D && D.prevision;
 // grille fine (≈ 9 km, Météo-France) ajoutée à la suite des points de la grille normale
@@ -892,6 +939,18 @@ function interpoler(lat, lon) {
   if (!isNaN(vf) && wf >= 0.5) return [vf, 1];
   return interpolerGrille(G, lat, lon);
 }
+// rafales : même interpolation, sur la grille remplie en plus quand la couche Vent est affichée
+function interpolerRafale(lat, lon) {
+  const essai = g => {
+    if (!g || !g.raf) return [NaN, 0];
+    const sauv = g.vals; g.vals = g.raf;
+    const r = interpolerGrille(g, lat, lon);
+    g.vals = sauv; return r;
+  };
+  const [vf, wf] = essai(Gf);
+  if (!isNaN(vf) && wf >= 0.5) return [vf, 1];
+  return essai(G);
+}
 const merc = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
 const demerc = y => (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180 / Math.PI;
 function dessinerGrille() {
@@ -900,12 +959,19 @@ function dessinerGrille() {
   if (!F || mSel() < 0) return;
   const v = varCourante();
   const pal = PAL[v.pal];
-  for (const g of [G, Gf]) if (g) g.vals = new Float32Array(g.ni * g.nj).fill(NaN);
+  const avecRaf = etat.variable === 2 && mSel() >= 0;
+  for (const g of [G, Gf]) if (g) { g.vals = new Float32Array(g.ni * g.nj).fill(NaN); g.raf = avecRaf ? new Float32Array(g.ni * g.nj).fill(NaN) : null; }
   const valeurs = F.points.map(pt => valeurCellule(pt));
   F.points.forEach((pt, n) => {
     const val = valeurs[n]; if (val === null || val === undefined) return;
     const g = pt.fin ? Gf : G, ij = g && g.pos.get(n);
     if (ij) g.vals[ij[0] * g.nj + ij[1]] = val;
+  });
+  if (avecRaf) F.points.forEach((pt, n) => {
+    const h = pt[5] && pt[5][mSel()], v = h ? h[etat.jour * 24 + etat.heure] : null;
+    if (v === null || v === undefined) return;
+    const g = pt.fin ? Gf : G, ij = g && g.pos.get(n);
+    if (ij) g.raf[ij[0] * g.nj + ij[1]] = v;
   });
   if (v.special) { limitesEcran = carte.getBounds().pad(0.08); calculerOu(); }   // après le remplissage, pour savoir quels points sont couverts par la grille fine
   if (v.special) F.points.forEach((pt, n) => {   // le classement remplace les valeurs
@@ -949,7 +1015,7 @@ function dessinerGrille() {
 // flèches de vent (direction d'où vient le vent -> la flèche montre où il va)
 function dessinerFleches() {
   coucheFleches.clearLayers();
-  if (!F || mSel() < 0 || mSel() >= F.modeles.length || (etat.variable !== 2 && etat.variable !== 3)) return;
+  if (!F || mSel() < 0 || mSel() >= F.modeles.length || etat.variable !== 2) return;
   const z = carte.getZoom(), pas = z <= 6 ? 2 : 1, b = carte.getBounds().pad(0.05);
   F.points.forEach((pt, n) => {
     if (pt.fin) return;   // flèches sur la grille normale seulement
@@ -974,7 +1040,12 @@ carte.on('mousemove', e => {
   const v = varCourante();
   const ecart = false;
   const unite = { pluie: ' mm', vent: ' km/h', soleil: ' h', temp: ' °C', sol: ' %' }[v.pal];
-  el.textContent = v.special ? `mieux que ${Math.round(val)} % ${refClassement()}` : (ecart ? 'écart ' : '') + fmt(val, ecart ? 1 : v.dec) + unite;
+  let txt = v.special ? `mieux que ${Math.round(val)} % ${refClassement()}` : (ecart ? 'écart ' : '') + fmt(val, ecart ? 1 : v.dec) + unite;
+  if (v.id === 2 && mSel() >= 0) {
+    const [raf, wr] = interpolerRafale(e.latlng.lat, e.latlng.lng);
+    if (!isNaN(raf) && wr >= 0.3) txt += ` · rafales ${fmt(raf)} km/h`;
+  }
+  el.textContent = txt;
   el.style.left = (e.containerPoint.x + 14) + 'px'; el.style.top = (e.containerPoint.y - 10) + 'px';
   el.style.display = 'block';
 });
@@ -1381,7 +1452,7 @@ function corpsTerrain() {
       : '<div>Nature du sol inconnue ici.</div>') + '</div>';
   const serie = pt[12] && pt[12][mj] ? pt[12][mj] : null;
   if (serie) {
-    html += `<h3>Sol mouillé %, ${fmtJour(dj, true)} <span class="petit">(${nomModele().split(' (')[0]})</span></h3><div class="f-grille">`;
+    html += `<h3>Humidité du sol %, ${fmtJour(dj, true)} <span class="petit">(${nomModele().split(' (')[0]})</span></h3><div class="f-grille">`;
     for (let h = 6; h <= 21; h++) {
       const v = serie[etat.jour * 24 + h];
       const c = v === null || v === undefined ? null : couleurContinue(PAL.sol, v);
@@ -1466,8 +1537,16 @@ function majHeures() {
   const h0 = (etat.heure + 23) % 24;
   document.getElementById('hDetail').textContent = varCourante().id === 0 ? `pluie de ${h0} h à ${etat.heure} h` : varCourante().nom.toLowerCase() + ' à ' + etat.heure + ' h';
 }
+document.getElementById('btnReinit').onclick = () => {
+  etat.ou = true; etat.variable = 0; etat.modele = AUTO; sauver(); maj();
+};
 function majPanneau() {
   majHeures();
+  const rtxt = document.getElementById('resumeTxt');
+  if (rtxt) {
+    const v0 = varCourante();
+    rtxt.textContent = 'Affiché : ' + ((!F || etat.modele < 0) ? 'rien (fond masqué)' : v0.nom + (v0.special ? ` · ${SORTIE.debut} h–${SORTIE.fin} h` : ''));
+  }
   if (P) {
     boutons('choixPluie', [3, 5, 10].map(n => ({ label: n + ' derniers jours', val: n })).concat([{ label: 'Masquer', val: 0 }]), etat.nPluie,
       v => { etat.nPluie = v; sauver(); dessinerStations(); dessinerEtiquettes(); majPanneau(); });
@@ -1492,10 +1571,15 @@ function majPanneau() {
       bt.onclick = ev => { L.DomEvent.stop(ev); etat.jour = k; maj(); };
       barre.appendChild(bt);
     });
-    boutons('choixVar', VARS.map(v => ({ label: v.nom, val: v.id })), etat.variable,
-      v => { etat.variable = v; if (!varCourante().horaire && window.arreterLecture) arreterLecture(); sauver(); maj(); });
-    boutons('choixModele', [{ label: 'Afficher le fond', val: AUTO }, { label: 'Masquer', val: -1 }], etat.modele < 0 ? -1 : AUTO,
-      v => { etat.modele = v; sauver(); maj(); });
+    boutons('choixVar', VARS.map(v => ({ label: v.nom, val: v.id, cls: v.id === 6 ? 'large' : undefined })), etat.ou ? -1 : etat.variable,
+      v => { etat.ou = false; etat.variable = v; if (!varCourante().horaire && window.arreterLecture) arreterLecture(); sauver(); maj(); });
+    const cbOu = document.getElementById('ouActif');
+    cbOu.checked = etat.ou;
+    cbOu.onchange = () => { etat.ou = cbOu.checked; sauver(); maj(); };
+    const bVis = document.getElementById('btnVisible');
+    bVis.textContent = etat.modele < 0 ? 'Masqué' : 'Visible';
+    bVis.classList.toggle('actif', etat.modele >= 0);
+    bVis.onclick = () => { etat.modele = etat.modele < 0 ? AUTO : -1; sauver(); maj(); };
     const v = varCourante();
     const dj = dIso(F.jours[etat.jour]);
     const lv = document.getElementById('legVert');
@@ -1507,7 +1591,7 @@ function majPanneau() {
     if (v.id === 0) note = `<b>Pluie</b> : mm tombés en 1 h, de ${(etat.heure + 23) % 24} h à ${etat.heure} h, ${fmtJour(dj, true)}` +
       (mSel() < F.modeles.length ? `, modèle ${nomModele()}. Pas de couleur = sec.` : ` : différence entre les deux modèles.`);
     if (v.id === 5) note = `<b>Température</b> prévue à ${hTxt}, ${fmtJour(dj, true)}, modèle ${nomModele()}.`;
-    if (v.id === 2 || v.id === 3) note = `<b>${v.nom}</b> à ${hTxt}, ${fmtJour(dj, true)}` +
+    if (v.id === 2) note = `<b>${v.nom}</b> à ${hTxt}, ${fmtJour(dj, true)}` +
       (mSel() < F.modeles.length ? `, modèle ${nomModele()}. Les flèches montrent où va le vent.` : ` : différence entre les deux modèles.`);
     if (v.special) note = `<b>Où rouler ?</b> ${fmtJour(dj, true)} : classement <b>relatif</b> ${AFFICHAGE.ecran ? 'de la partie de la carte affichée' + (ZONE.actif && ZONE.durees ? ' (dans ta zone)' : '') : ZONE.actif && ZONE.durees ? 'des endroits à moins de ' + Math.floor(ZONE.minutes / 60) + ' h ' + String(ZONE.minutes % 60).padStart(2, '0') + ' de ' + ZONE.nom : 'de toute la France'} pour ce jour, modèle ${nomModele()}. ` +
       `<span style="color:#1b7837;font-weight:600">Vert</span> = parmi les meilleurs endroits, <span style="color:#b2182b;font-weight:600">rouge</span> = parmi les pires. ` +
@@ -1521,7 +1605,8 @@ function majPanneau() {
     document.getElementById('notePrev').innerHTML = note;
     const pal = (v.special || mSel() < F.modeles.length) ? PAL[v.pal] : PAL.ecart;
     const unite = { pluie: 'mm', vent: 'km/h', soleil: 'h', temp: '°C', sol: '% de la capacité du sol', ou: '% ' + refClassement() + ' battus' }[v.pal];
-    document.getElementById('reglagesOu').style.display = v.special ? 'block' : 'none';
+    document.getElementById('ouCorps').style.opacity = v.special ? '1' : '.45';
+    document.getElementById('noteOu').textContent = v.special ? 'Actifs : « Où rouler ? » est affiché sur la carte.' : "Sans effet tant que « Où rouler ? » n'est pas affiché.";
     // légende verticale : dégradé continu, graduations aux paliers
     const N = pal.seuils.length, haut = Math.max(220, N * 17);
     const stops = pal.seuils.map((sv, i) => { const c = couleurContinue(pal, sv); return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${c[3]}) ${i / (N - 1) * 100}%`; });
