@@ -12,9 +12,15 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   html, body { margin: 0; height: 100%; font: 14px/1.35 "Segoe UI", system-ui, sans-serif; color: #1d2329; }
-  #app { display: flex; height: 100%; }
-  #panneau { width: 330px; flex: none; overflow-y: auto; background: #f7f7f5; border-right: 1px solid #d9d9d4; padding: 14px 16px 20px; box-sizing: border-box; }
+  #app { display: flex; height: 100%; position: relative; --largPanneau: 330px; }
+  #panneau { width: var(--largPanneau); flex: none; overflow-y: auto; background: #f7f7f5; border-right: 1px solid #d9d9d4; padding: 14px 16px 20px; box-sizing: border-box; }
   #carte { flex: 1; }
+  #poigneePanneau { display: none; }
+  @media (min-width: 821px) {
+    #poigneePanneau { display: block; position: absolute; top: 0; bottom: 0; left: var(--largPanneau); width: 9px; margin-left: -4px;
+      cursor: col-resize; z-index: 1200; touch-action: none; }
+    #poigneePanneau:hover, #poigneePanneau.actif { background: rgba(47,127,208,.35); }
+  }
   h1 { font-size: 19px; margin: 0 0 2px; }
   .maj { color: #5b6670; font-size: 12.5px; margin-bottom: 10px; }
   .alerte { background: #fff1d6; border: 1px solid #e7b453; border-radius: 6px; padding: 7px 9px; margin: 8px 0; font-size: 12.5px; }
@@ -191,6 +197,7 @@
   #fiche .f-tete { flex: none; display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px 7px; background: #1f3b5a; color: #fff; }
   #fiche .f-lieu { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; line-height: 1.25; }
   #fiche .f-alt { font-weight: 400; font-size: 13px; opacity: .85; white-space: nowrap; }
+  #fiche .f-station { display: block; font-weight: 400; font-size: 12.5px; opacity: .85; margin-top: 2px; }
   #fiche .f-fermer { flex: none; width: 44px; height: 44px; border: none; border-radius: 8px; background: rgba(255,255,255,.16);
     color: #fff; font: 700 20px/1 system-ui, sans-serif; cursor: pointer; }
   #fiche .f-fermer:hover { background: rgba(255,255,255,.32); }
@@ -302,6 +309,7 @@
       Pour comparer : <a href="https://www.meteociel.fr/climatologie/climato.php" target="_blank">Meteociel climato</a></p>
     </details>
   </div>
+  <div id="poigneePanneau" title="Glisser pour élargir ou rétrécir le panneau"></div>
   <div id="carte"></div>
 </div>
 
@@ -404,7 +412,7 @@ const fmt = (v, dec = 0) => (v === null || v === undefined) ? '—' : (dec ? v.t
 
 // ------------------------------------------------------------------ état
 const VARS = [
-  { id: 0, nom: 'Pluie prévue', aide: 'pluie prévue heure par heure (mm tombés en 1 h)', pal: 'pluie', dec: 1, ecart: 2, horaire: 3 },
+  { id: 0, nom: 'Pluie prévue', aide: 'pluie prévue heure par heure (mm prévus en 1 h)', pal: 'pluie', dec: 1, ecart: 2, horaire: 3 },
   { id: 2, nom: 'Vent', aide: "vent moyen à 10 m, heure par heure ; les rafales s'affichent au survol", horaire: 4, pal: 'vent', dec: 0, ecart: 10 },
   { id: 4, nom: 'Soleil', aide: 'heures de soleil entre 8 h et 18 h', pal: 'soleil', dec: 1, ecart: 2 },
   { id: 5, nom: 'Température', aide: 'température à 2 m, heure par heure', pal: 'temp', dec: 0, ecart: 3, horaire: 8 },
@@ -460,6 +468,37 @@ function mSel() { return etat.modele < 0 ? -1 : modeleDuJour(etat.jour); }
 
 // ------------------------------------------------------------------ carte
 const carte = L.map('carte', { preferCanvas: true, zoomControl: true }).setView([46.6, 2.4], window.innerWidth <= 820 ? 5 : 6);
+// largeur du panneau réglable à la souris (ordinateur seulement)
+(function () {
+  const app = document.getElementById('app'), poignee = document.getElementById('poigneePanneau');
+  const MIN = 260, MAX = 560;
+  let largeur = 330;
+  const poser = w => {
+    largeur = Math.max(MIN, Math.min(MAX, Math.round(w)));
+    app.style.setProperty('--largPanneau', largeur + 'px');
+  };
+  try { const v = parseInt(localStorage.getItem('mvtt_largPanneau'), 10); if (v) poser(v); } catch (e) {}
+  let glisse = false;
+  poignee.addEventListener('pointerdown', ev => {
+    if (window.innerWidth <= 820) return;
+    glisse = true; poignee.classList.add('actif');
+    try { poignee.setPointerCapture(ev.pointerId); } catch (e) {}
+    ev.preventDefault();
+  });
+  poignee.addEventListener('pointermove', ev => {
+    if (!glisse) return;
+    poser(ev.clientX);
+    carte.invalidateSize();
+  });
+  const finir = () => {
+    if (!glisse) return;
+    glisse = false; poignee.classList.remove('actif');
+    try { localStorage.setItem('mvtt_largPanneau', String(largeur)); } catch (e) {}
+    carte.invalidateSize();
+  };
+  poignee.addEventListener('pointerup', finir);
+  poignee.addEventListener('pointercancel', finir);
+})();
 // Le serveur standard d'OpenStreetMap refuse les cartes ouvertes depuis un fichier local (403)
 // et CARTO exige une clé : on reprend les fonds qui marchent déjà sur la carte Garmin.
 const fonds = {
@@ -1231,7 +1270,7 @@ const fLieu = document.getElementById('fLieu'), fResume = document.getElementByI
 document.getElementById('fFermer').onclick = () => fermerFiche();
 const ONGLETS = [['previsions', 'Prévisions'], ['terrain', 'Terrain'], ['pluie', 'Pluie passée']];
 fOnglets.innerHTML = ONGLETS.map(([id, nom]) => `<button data-onglet="${id}">${nom}</button>`).join('');
-fOnglets.querySelectorAll('button').forEach(b => { b.onclick = () => { FICHE.onglet = b.dataset.onglet; majOnglets(); majCorps(); }; });
+fOnglets.querySelectorAll('button').forEach(b => { b.onclick = () => { FICHE.onglet = b.dataset.onglet; majOnglets(); majEntete(); majCorps(); }; });
 function majOnglets() { fOnglets.querySelectorAll('button').forEach(b => b.classList.toggle('actif', b.dataset.onglet === FICHE.onglet)); }
 
 const jourCourt = d => JOURS_SEM[d.getDay()].replace('.', '').replace(/^./, c => c.toUpperCase());
@@ -1320,7 +1359,16 @@ function resumeFiche() {
 }
 function majEntete() {
   const nom = FICHE.nom || (FICHE.lat === null ? '' : FICHE.lat.toFixed(3).replace('.', ',') + ' / ' + FICHE.lon.toFixed(3).replace('.', ','));
-  fLieu.innerHTML = nom + (FICHE.altitude === null || FICHE.altitude === undefined ? '' : ` <span class="f-alt">${Math.round(FICHE.altitude)} m</span>`);
+  let html = nom + (FICHE.altitude === null || FICHE.altitude === undefined ? '' : ` <span class="f-alt">${Math.round(FICHE.altitude)} m</span>`);
+  if (FICHE.onglet === 'pluie') {
+    const [ps, ds] = stationProche(FICHE.lat, FICHE.lon);
+    const st = FICHE.station || ps;
+    if (st) {
+      const d = FICHE.station ? 0 : ds;
+      html += ` <span class="f-station">Station ${st[1]}${d >= 1 ? ` · à ${fmt(d, 1)} km` : ''}</span>`;
+    }
+  }
+  fLieu.innerHTML = html;
   fResume.innerHTML = resumeFiche();
 }
 function ouvrirFiche(lat, lon, opts) {
@@ -1588,7 +1636,7 @@ function majPanneau() {
     if (mSel() < F.modeles.length) note += `, modèle ${nomModele()}.`;
     else note += ` : différence entre ${F.modeles.join(' et ')}. Transparent ou clair = ils sont d'accord, foncé = ils divergent.`;
     const hTxt = String(etat.heure).padStart(2, '0') + ':00';
-    if (v.id === 0) note = `<b>Pluie</b> : mm tombés en 1 h, de ${(etat.heure + 23) % 24} h à ${etat.heure} h, ${fmtJour(dj, true)}` +
+    if (v.id === 0) note = `<b>Pluie</b> : mm prévus en 1 h, de ${(etat.heure + 23) % 24} h à ${etat.heure} h, ${fmtJour(dj, true)}` +
       (mSel() < F.modeles.length ? `, modèle ${nomModele()}. Pas de couleur = sec.` : ` : différence entre les deux modèles.`);
     if (v.id === 5) note = `<b>Température</b> prévue à ${hTxt}, ${fmtJour(dj, true)}, modèle ${nomModele()}.`;
     if (v.id === 2) note = `<b>${v.nom}</b> à ${hTxt}, ${fmtJour(dj, true)}` +
