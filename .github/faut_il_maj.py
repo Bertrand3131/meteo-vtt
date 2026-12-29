@@ -31,6 +31,8 @@ def lire_genere():
 
 if __name__ == "__main__":
     evenement = os.environ.get("GITHUB_EVENT_NAME", "")
+    if evenement == "workflow_dispatch" and os.environ.get("AUTO") == "true":
+        evenement = "schedule"
     genere = lire_genere() if evenement == "schedule" else None
     maintenant = dt.datetime.now()
     faire = "true" if faut_il(evenement, genere, maintenant) else "false"

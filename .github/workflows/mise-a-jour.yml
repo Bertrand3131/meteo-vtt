@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:
+    inputs:
+      auto:
+        description: 'Lancement automatique : ne fabrique que si la mise à jour est due'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -37,6 +42,7 @@ jobs:
       - id: besoin
         env:
           TZ: Europe/Paris
+          AUTO: ${{ inputs.auto }}
         run: python3 .github/faut_il_maj.py
 
   carte:
@@ -59,6 +65,7 @@ jobs:
       - id: encore
         env:
           TZ: Europe/Paris
+          AUTO: ${{ inputs.auto }}
         run: python3 .github/faut_il_maj.py
 
       # garde les fichiers Météo-France d'une fois sur l'autre (et sert de secours si data.gouv.fr est en panne)
