@@ -1236,10 +1236,17 @@ carte.on('click', e => {
 });
 // bloc « Où rouler ? » du lieu cliqué, repris de l'ancienne fenêtre
 function blocOuRouler(pt) {
-  const n = pt.__i, c = ou.crit[n], pc = r => r === null ? '—' : Math.round(100 * (1 - r)) + ' %';
-        const zoneTxt = ZONE.actif && ZONE.durees ? (ZONE.durees[n] !== null ? ` · ${Math.floor(ZONE.durees[n] / 3600)} h ${String(Math.round(ZONE.durees[n] / 60) % 60).padStart(2, '0')} de ${ZONE.nom}${ZONE.approx ? ' (estimé)' : ''}` : '') : '';
+  const sansValeur = pt.fin && pt.__c >= 0 && !(pt[2][etat.jour] && pt[2][etat.jour][modeleDuJour(etat.jour)]);
+  const n = sansValeur ? pt.__c : pt.__i, src = F.points[n], pc = r => r === null ? '—' : Math.round(100 * (1 - r)) + ' %';
+  const c = ou.crit[n].kSec === undefined ? criteresOu(n) : ou.crit[n];
+  const km = distKm(FICHE.lat, FICHE.lon, src[0], src[1]), kmTxt = `<b>${km < 1 ? 'moins de 1' : Math.round(km)} km</b> du lieu cliqué`;
+  const origine = sansValeur
+    ? `Pas de prévision ce jour-là au point le plus proche : valeurs ${nomModele().split(' (')[0]} du point voisin, à ${kmTxt}.`
+    : `Données du point de grille à ${kmTxt}.`;
+        const zoneTxt = ZONE.actif && ZONE.durees ? (ZONE.durees[pt.__i] !== null ? ` · ${Math.floor(ZONE.durees[pt.__i] / 3600)} h ${String(Math.round(ZONE.durees[pt.__i] / 60) % 60).padStart(2, '0')} de ${ZONE.nom}${ZONE.approx ? ' (estimé)' : ''}` : '') : '';
         const ref = refClassement();
   return `<h3>Où rouler ? ${fmtJour(dIso(F.jours[etat.jour]), true)} : mieux que ${ou.score[n] ?? '—'} % ${ref}${zoneTxt}</h3>` +
+          `<div class="petit">${origine}</div>` +
           `<table><tr><th>Critère</th><th>Valeur ici</th><th>Mieux que</th></tr>` +
           `<tr><td><b>Boue</b>${AVEC_SOL ? ` <span class="petit">sol ${nomSol(c.sol)}${c.sol ? ` : argile ${Math.round(c.sol[0])} %, sable ${Math.round(c.sol[1])} %, cailloux ${Math.round(c.sol[2])} %` : ''}</span>` : ''}</td><td></td><td><b>${pc(ou.rb[n])}</b></td></tr>` +
           `<tr><td style="padding-left:14px">${c.seau !== null ? 'pluie passée − séchage' : 'pluie passée pondérée'}</td><td>${fmt(c.boue, 1)} mm</td><td>${pc(ou.rb0[n])}</td></tr>` +
