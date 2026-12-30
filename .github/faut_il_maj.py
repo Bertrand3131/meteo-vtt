@@ -5,7 +5,7 @@ import time
 import urllib.request
 
 VERSION = "https://bertrand3131.github.io/meteo-vtt/version.json"
-HEURES = (5, 11, 17)
+HEURES = (5, 8, 11, 14, 17, 20)
 
 
 def rendez_vous(maintenant):

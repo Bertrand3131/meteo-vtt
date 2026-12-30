@@ -1,6 +1,7 @@
 # Fabrique la carte Météo VTT et la publie sur GitHub Pages.
-# - automatiquement après 5 h, 11 h et 17 h (heure de Paris, été comme hiver) : GitHub saute ou retarde
-#   souvent ses horaires, on passe donc toutes les 30 min et .github/faut_il_maj.py dit s'il faut fabriquer
+# - automatiquement après 5 h, 8 h, 11 h, 14 h, 17 h et 20 h (heure de Paris, été comme hiver), pour suivre
+#   les huit sorties quotidiennes du modèle AROME : GitHub saute ou retarde souvent ses horaires, on passe
+#   donc toutes les 30 min et .github/faut_il_maj.py dit s'il faut fabriquer
 # - à chaque modification du programme ou de la carte
 # - à la main : onglet « Actions » -> « Mise à jour de la carte » -> « Run workflow »
 name: Mise à jour de la carte
